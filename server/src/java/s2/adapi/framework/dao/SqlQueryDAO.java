@@ -240,6 +240,27 @@ public class SqlQueryDAO extends JdbcQueryDAO implements ParentAwareService {
 		
 		return executeBatch(sql,paramVO);
 	}
+
+	/**
+	 * executeBatch() 에 returnKeys 기능을 추가하였다. (2026.6.15)
+	 * @param queryname
+	 * @param paramVO
+	 * @param columnNames
+	 * @return sql 실행 후 해당 테이블의 컬럼 값을 담은 ValueObject를 리턴
+	 * @throws SqlQueryException
+	 */
+	public ValueObject executeBatchReturnKeys(String queryname, ValueObject paramVO, String[] columnNames)
+			throws SqlQueryException {
+		Logger log = getLogger();
+		
+		if (log.isInfoEnabled()) {
+			log.info(parentObjectClassName + queryname);
+		}
+		
+		SqlQuery sql = getSqlQueryPage().getQuery(queryname);
+		
+		return executeBatchReturnKeys(sql,paramVO,columnNames);
+	}
 	
 	/**
 	 * 조회용 SQL 문을 수행한다. 수행할 SQL문의 statement ID와 파라메터를
@@ -355,8 +376,7 @@ public class SqlQueryDAO extends JdbcQueryDAO implements ParentAwareService {
 	 * @param queryname 실행할 SQL의 statement ID
 	 * @param paramVO 파라메터를 담고 있는 ValueObject
      * @param numKeyCols 리턴해 줄 테이블 컬럼의 개수를 지정한다.
-     * @return 실행된 SQL이 Insert 문인 경우에 만 입력된 컬럼 값을 담은 ValueObject를 리턴,
-     *         그 외에는 비어있는 ValueObject를 리턴
+     * @return sql 실행 후 해당 테이블의 컬럼 값을 담은 ValueObject를 리턴
      */
 	public ValueObject executeUpdateReturnKeys(String queryname, ValueObject paramVO, 
 		      int numKeyCols) throws SqlQueryException {
@@ -383,8 +403,7 @@ public class SqlQueryDAO extends JdbcQueryDAO implements ParentAwareService {
 	 * @param queryname 실행할 SQL의 statement ID
 	 * @param paramVO 파라메터를 담고 있는 ValueObject
      * @param columnIndexes 리턴해 줄 테이블 컬럼들의 인덱스를 담은 배열
-     * @return 실행된 SQL이 Insert 문인 경우에 만 입력된 컬럼 값을 담은 ValueObject를 리턴,
-     *         그 외에는 비어있는 ValueObject를 리턴
+     * @return sql 실행 후 해당 테이블의 컬럼 값을 담은 ValueObject를 리턴
      */
 	public ValueObject executeUpdateReturnKeys(String queryname, ValueObject paramVO, 
 			  int[] columnIndexes) throws SqlQueryException {
@@ -411,8 +430,7 @@ public class SqlQueryDAO extends JdbcQueryDAO implements ParentAwareService {
 	 * @param queryname 실행할 SQL의 statement ID
 	 * @param paramVO 파라메터를 담고 있는 ValueObject
      * @param columnNames 리턴해 줄 테이블 컬럼들의 이름을 배열
-     * @return 실행된 SQL이 Insert 문인 경우에 만 입력된 컬럼 값을 담은 ValueObject를 리턴,
-     *         그 외에는 비어있는 ValueObject를 리턴
+     * @return sql 실행 후 해당 테이블의 컬럼 값을 담은 ValueObject를 리턴
      */
 	public ValueObject executeUpdateReturnKeys(String queryname, ValueObject paramVO, 
 			  String[] columnNames)	throws SqlQueryException {

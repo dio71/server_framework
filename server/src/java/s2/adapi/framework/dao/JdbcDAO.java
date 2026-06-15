@@ -23,6 +23,7 @@ import s2.adapi.framework.dao.sql.DataSource;
 import s2.adapi.framework.dao.sql.Transaction;
 import s2.adapi.framework.dao.supporter.DbmsSupporter;
 import s2.adapi.framework.dao.types.JdbcNull;
+import s2.adapi.framework.exception.ApplicationException;
 import s2.adapi.framework.query.element.ResultMap;
 import s2.adapi.framework.query.element.ResultMapItem;
 import s2.adapi.framework.vo.ValueObject;
@@ -386,6 +387,77 @@ public class JdbcDAO {
         log.info(sqlResult);
 
         return rowCounts;
+    }
+
+    protected ValueObject executeBatchReturnKeys(Connection con, String sql, List<?>[] params, String sqlName, 
+                                String[] columnNames, ResultMap rmap) throws SqlQueryException {
+    	Logger log = getLogger();
+    	
+    	long stime = System.currentTimeMillis();    // 수행 시간 계산용
+        long etime = 0;
+        
+        ResultSet rs = null;
+        PreparedStatement ps = null;
+        int[] rowCounts;
+        int paramCount = (params == null?0:params.length);
+
+        ValueObject rsVO = null;
+        try {
+            ps = con.prepareStatement(sql, columnNames);
+
+            for (int i = 0; i < paramCount; i++) {
+            	supporter.setPreparedStatementParam(ps, params[i]);
+            	ps.addBatch();
+            	if (log.isInfoEnabled()) {
+            		log.info("execute batch param["+i+"]=" + params[i]);
+                }
+            }
+            
+            rowCounts = ps.executeBatch();
+
+            // 입력된 컬럼 값을 가져온다.
+            rs = ps.getGeneratedKeys();
+
+            rsVO = new ValueObject();
+            fetchResultSet(rs,rsVO,rmap);
+
+        }
+        catch (SQLException ex) {
+            if (log.isErrorEnabled()) {
+                etime = System.currentTimeMillis();
+                log.error(sql);
+                StringBuilder sb = new StringBuilder();
+                sb.append(sqlName).append(" execute batch |").append(Long.toString(etime - stime)).append(" msec|error=").append(ex.getMessage());
+                log.error(sb.toString());
+            }
+            throw supporter.handleSqlException(ex);
+        }
+        catch (Exception ex) {
+            if (log.isErrorEnabled()) {
+                etime = System.currentTimeMillis();
+                log.error(sql);
+                StringBuilder sb = new StringBuilder();
+                sb.append(sqlName).append(" execute batch |").append(Long.toString(etime - stime)).append(" msec|error=").append(ex.getMessage());
+                log.error(sb.toString());
+            }
+            throw new SqlQueryException(SqlQueryException.UPDATE_QUERY_ERROR, ex);
+        }
+        finally {
+        	close(ps, null);
+        }
+
+        etime = System.currentTimeMillis();
+        StringBuilder sb = new StringBuilder();
+        sb.append(sqlName).append(" execute batch |").append(Long.toString(etime - stime)).append(" msec|");
+        sb.append(rowCounts.length).append(" sqls");
+        String sqlResult = sb.toString();
+
+        if (log.isDebugEnabled()) {
+        	log.debug(sql);
+        }
+        log.info(sqlResult);
+
+        return rsVO;
     }
 
     /**

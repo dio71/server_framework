@@ -334,6 +334,32 @@ public class JdbcQueryDAO extends JdbcDAO {
 		return counts;
 	}
 	
+	protected ValueObject executeBatchReturnKeys(SqlQuery query, ValueObject paramVO, String[] columnNames)
+    		throws SqlQueryException {
+		int paramCount = (paramVO == null?0:paramVO.size());
+		List<?>[] paramsList = new ArrayList<?>[paramCount];
+		
+		// paramVO의 첫번째 row를 기준으로 Sql과 파라메터 목록을 생성한다. 
+		List<SqlParameter> sqlParams = new ArrayList<SqlParameter>();
+		String sql = makeSql(query, paramVO, sqlParams);
+		
+		for(int i=0;i<paramCount;i++) {
+			paramsList[i] = getParameterValues(i,sqlParams,paramVO);
+		}
+		
+		//int[] counts = null;
+		ValueObject rsVO = null;
+		Connection con = getConnection();
+		try {
+			rsVO = executeBatchReturnKeys(con, sql, paramsList, query.getSqlName(), columnNames, query.getResultMap());
+		}
+		finally {
+			close(con);
+		}
+		
+		return rsVO;
+	}
+
 	/**
 	 * Stored Procedure를 실행한다. 수행할 Procedure 호출문을 담고 있는 SqlQuery 객체와 
 	 * 파라메터를 담고 있는 ValueObject 객체를 받아서 Procedure를 실행 후 그 결과 데이터를
