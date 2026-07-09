@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
+import java.net.URI;
 import java.net.URL;
 import java.security.KeyException;
 import java.security.NoSuchAlgorithmException;
@@ -118,7 +119,7 @@ public class RpcClient {
 
 		Object retObj = null;
 				
-		URL url = new URL(serviceUrl);
+		URL url = URI.create(serviceUrl).toURL();
 		HttpURLConnection connection = (HttpURLConnection)url.openConnection(); 
 		
 		try {

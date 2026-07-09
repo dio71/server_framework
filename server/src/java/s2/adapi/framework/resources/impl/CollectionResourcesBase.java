@@ -229,13 +229,13 @@ public abstract class CollectionResourcesBase extends ResourcesBase {
 
             list.add(locale);
             if (variantLength > 0) {
-                list.add(new Locale(language, country, ""));
+                list.add(Locale.of(language, country, ""));
             }
             if ((countryLength > 0) && (languageLength > 0)) {
-                list.add(new Locale(language, "", ""));
+                list.add(Locale.of(language, "", ""));
             }
             if ((languageLength > 0) || (countryLength > 0)) {
-                list.add(new Locale("", "", ""));
+                list.add(Locale.of("", "", ""));
             }
             lists.put(locale, list);
             return (list);

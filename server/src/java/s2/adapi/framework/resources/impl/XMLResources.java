@@ -3,6 +3,7 @@ package s2.adapi.framework.resources.impl;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
 import java.util.HashMap;
 import java.util.Locale;
@@ -119,7 +120,7 @@ public class XMLResources extends CollectionResourcesBase {
 
             try {
                 // name이 URL spec 형식의 스트링이라고 가정하고 바로 URL을 생성한다.
-                url = new URL(name);
+                url = URI.create(name).toURL(); // new URL(name);
             } catch (MalformedURLException ex) {
                 // name이 URL spec 형식의 스트링이 아니므로 classpath에서 해당 파일을 찾아 URL을 생성한다.
             	

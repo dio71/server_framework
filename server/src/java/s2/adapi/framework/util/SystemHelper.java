@@ -6,6 +6,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.net.InetAddress;
+import java.net.URI;
 import java.net.URL;
 import java.net.URLConnection;
 import java.net.UnknownHostException;
@@ -339,7 +340,7 @@ public class SystemHelper {
      * @throws IOException URL을 찾을 수 없거나 읽을 수 경우
      */
     public static InputStream getUrlAsStream(String urlString) throws IOException {
-        URL url = new URL(urlString);
+        URL url = URI.create(urlString).toURL();
         URLConnection conn = url.openConnection();
         return conn.getInputStream();
     }

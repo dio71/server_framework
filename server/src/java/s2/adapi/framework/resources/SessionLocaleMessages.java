@@ -53,7 +53,7 @@ public class SessionLocaleMessages {
 		
 		// 언어설정 값이 확인되면 이를 사용하여 Locale 객체를 생성해둔다.
 		if (localeName != null) {
-			sessionLocale = new Locale(localeName);
+			sessionLocale = Locale.of(localeName); // new Locale(localeName);
 		}
 		
 		if (log.isDebugEnabled()) {
